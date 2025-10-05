@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <title>PARADISE - تطبيق حساب الربح اليومي لمقهى</title>
+  <style>
+    body {
+      font-family: "Cairo", sans-serif;
+      background: #f8f8f8;
+      margin: 0;
+      padding: 20px;
+      text-align: center;
+      color: #333;
+    }
+    h1 {
+      background: #007b83;
+      color: white;
+      padding: 10px;
+      border-radius: 10px;
+    }
+    .container {
+      max-width: 700px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+    }
+    th, td {
+      padding: 8px;
+      border-bottom: 1px solid #ddd;
+    }
+    input {
+      width: 80px;
+      padding: 5px;
+      text-align: center;
+    }
+    button {
+      background: #007b83;
+      color: white;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin: 5px;
+    }
+    button:hover {
+      background: #005f66;
+    }
+    .result {
+      background: #e6ffed;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 18px;
+      margin-top: 10px;
+    }
+    .net {
+      background: #fff3cd;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 18px;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>PARADISE - تطبيق حساب الربح اليومي لمقهى</h1>
+
+  <div class="container">
+    <table>
+      <tr><th>المنتوج</th><th>الكمية</th></tr>
+      <tr><td>قهوة</td><td><input type="number" id="coffee"></td></tr>
+      <tr><td>قازوز كبير</td><td><input type="number" id="gGaz"></td></tr>
+      <tr><td>قازوز صغير</td><td><input type="number" id="pGaz"></td></tr>
+      <tr><td>ماء كبير</td><td><input type="number" id="gEau"></td></tr>
+      <tr><td>ماء صغير</td><td><input type="number" id="pEau"></td></tr>
+      <tr><td>شيشة</td><td><input type="number" id="chicha"></td></tr>
+      <tr><td>رامي</td><td><input type="number" id="rami"></td></tr>
+      <tr><td>شكوبة</td><td><input type="number" id="chkoba"></td></tr>
+      <tr><td>كوب شاي</td><td><input type="number" id="the"></td></tr>
+    </table>
+
+    <button onclick="calculate()">💰 حساب الربح</button>
+    <button onclick="resetDay()">🔄 إعادة تعيين اليوم</button>
+
+    <div class="result" id="result"></div>
+    <div class="net" id="netResult"></div>
+  </div>
+
+  <script>
+    const prices = {
+      coffee: { cost: 0.389, price: 1.6 },
+      gGaz: { cost: 0.75, price: 1.5 },
+      pGaz: { cost: 0.45, price: 1.0 },
+      gEau: { cost: 0.75, price: 1.5 },
+      pEau: { cost: 0.5, price: 1.0 },
+      chicha: { cost: 2.5, price: 5 },
+      rami: { cost: 1, price: 3 },
+      chkoba: { cost: 0.5, price: 1 },
+      the: { cost: 0.3, price: 1 }
+    };
+
+    const expense = 120; // المصاريف الثابتة اليومية
+
+    function calculate() {
+      let totalRevenue = 0;
+      let totalCost = 0;
+
+      for (let key in prices) {
+        const qty = Number(document.getElementById(key).value) || 0;
+        totalRevenue += qty * prices[key].price;
+        totalCost += qty * prices[key].cost;
+      }
+
+      const profit = totalRevenue - totalCost;
+      const netProfit = profit - expense;
+
+      document.getElementById("result").innerHTML =
+        `🔹 المداخيل: ${totalRevenue.toFixed(3)} د<br>
+         🔹 الكلفة: ${totalCost.toFixed(3)} د<br>
+         🔹 الربح الإجمالي: ${profit.toFixed(3)} د`;
+
+      document.getElementById("netResult").innerHTML =
+        `💵 الربح الصافي بعد المصاريف (${expense} د): <strong>${netProfit.toFixed(3)} د</strong>`;
+
+      localStorage.setItem("cafeData", JSON.stringify({
+        coffee: document.getElementById("coffee").value,
+        gGaz: document.getElementById("gGaz").value,
+        pGaz: document.getElementById("pGaz").value,
+        gEau: document.getElementById("gEau").value,
+        pEau: document.getElementById("pEau").value,
+        chicha: document.getElementById("chicha").value,
+        rami: document.getElementById("rami").value,
+        chkoba: document.getElementById("chkoba").value,
+        the: document.getElementById("the").value,
+      }));
+    }
+
+    function resetDay() {
+      if (confirm("هل تريد إعادة تعيين البيانات لليوم؟")) {
+        document.querySelectorAll("input").forEach(input => input.value = "");
+        document.getElementById("result").innerHTML = "";
+        document.getElementById("netResult").innerHTML = "";
+        localStorage.removeItem("cafeData");
+      }
+    }
+
+    window.onload = () => {
+      const saved = JSON.parse(localStorage.getItem("cafeData"));
+      if (saved) {
+        for (let key in saved) {
+          document.getElementById(key).value = saved[key];
+        }
+      }
+    };
+  </script>
+
+</body>
+</html>
